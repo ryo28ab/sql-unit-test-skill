@@ -1,0 +1,117 @@
+# 経費精算システム向け 外部経路検索サービス比較
+
+2026年12月2日時点の公開仕様・料金表・規約および連携先（楽楽精算等）の公式資料に基づく一次選定資料。国内の鉄道・バス都度精算を主対象とし、通勤定期は控除・経路再現の範囲確認として扱っている（実機検証・ベンダー照会・個別見積もりは未実施）。
+
+## 結論：UI方針で2ルートに分かれ、バス履歴と一括更新は全社とも保証外
+
+どのサービスも一長一短に見えるが、経費精算の実務で選定を分ける軸は**「提供元の検索画面を借りるか、自前UIを作るか」**と**「運賃改定時に登録済みの鉄道経路を再計算したいか」**の2点に集約される。
+
+- **方針A：提供元の画面を組み込む（楽楽精算型）**
+  - **第一候補：[ジョルダン「乗換案内Biz SDK」](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fnori_bizsdk.html)** — 楽楽精算と同じ操作感（画面選択→JavaScriptで明細反映）を自社開発システムに組み込める法人製品がある。
+  - **比較候補：[NAVITIME API 2.0「交通費計算（トータルナビ）」](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Fwidget-calc_cost.html)** — 提供画面と区間別運賃・乗降駅列を含む戻り値仕様が明快。ただし発着地の自由入力、バス範囲、明細保存を直接契約の申込書で合意できることが条件。
+- **方針B：自前UI＋登録した鉄道経路の別日再計算を重視**
+  - **第一候補：[ヴァル研究所「駅すぱあと API スタンダード」](https://www.google.com/search?q=https%3A%2F%2Fapi-info.ekispert.com%2Fplan%2F)** — 駅列・平均路線・方向を固定して別日の普通運賃を取り直す仕様と、金額ごとの改定状態判定（確定・見込・未対応）が公開仕様で確認できる唯一の候補。
+- **条件付きの選択肢**
+  - **[駅探「旅費交通費精算ASP」](https://www.google.com/search?q=https%3A%2F%2Fgo.ekitan.com%2Fservice%2Fasp%2Fworkflow%2F)／[「駅探BIZ」](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fsp%2Fbusiness%2Fbiz%2Findex.html)** — 通勤定期の更新確認やIC乗車実績の取り込みが主目的なら優先。都度精算の普通運賃を固定再計算できるかは公開資料で未確認。
+  - **[駅すぱあと イントラネットVer.2](https://www.google.com/search?q=https%3A%2F%2Fekispert.jp%2Fproducts%2Fintranet)／[イースト「RailGo」](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2F)** — 社内サーバー運用を許容できる場合（イントラネットVer.2）、または利用日指定のみで時刻不要な社内向け案件（RailGo）に限定。
+
+> **選定前に割り切るべき全社共通の制約**
+> 全国の一般精算経路を長期保存し、運賃改定前後の任意の日付で**バスを含む運賃をまとめて更新できる公開保証は、いずれの製品でも確認できなかった**。[ジョルダン](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fbiz_api.html)はバスの運賃・時刻表履歴を原則対象外とし、[駅すぱあと](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fdictionary%2Fcourse-serialize-data%2F)も鉄道以外の旧データは原則保持しない。
+
+## 1. 9製品・契約の比較一覧
+
+連携方式・運賃改定対応・料金目安を1表に統合した。記号凡例を省き、条件や制限をそのまま記載している。
+
+| 製品・契約 | 連携方式（UI / API） | 利用日時の指定 | 運賃改定（旧額・新額・再計算） | 料金の公開水準 |
+| :--- | :--- | :--- | :--- | :--- |
+| [ジョルダン 乗換案内Biz SDK](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fnori_bizsdk.html) | **提供画面＋JS連携**（サーバーAPIは別製品） | 発着時刻・鉄道・バス対応 | 鉄道の改定前後事例あり（反映時期は版依存）。**バス履歴は原則不可**。普通運賃の固定再計算・一括更新は未確認 | 同時10枠 354,000円〜（期間・税・初期内訳は要見積もり） |
+| [ジョルダン 乗換案内Biz API](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fbiz_api.html) | **自前UI＋XML/JSON** | 出発・到着時刻、安い順等 | SDKと同等。SDKとの併用料金・一括更新仕様は要確認 | 同時10枠 354,000円〜（SDK併用は要見積もり） |
+| [駅すぱあと API スタンダード](https://www.google.com/search?q=https%3A%2F%2Fapi-info.ekispert.com%2Fplan%2F) | **自前UI＋JSON/XML**（HTML5 GUIサンプルあり・保証外） | 日付指定可。実ダイヤは別ライセンス | **駅列・平均路線・方向固定で別日再計算可**。金額単位で改定状態を判定。鉄道旧額は原則次改定まで、**バス旧額は原則不可**。専用一括APIは未確認 | 初期費＋リクエスト数別（月額／年額・要見積もり、ダイヤ別費用） |
+| [駅すぱあと イントラネットVer.2](https://www.google.com/search?q=https%3A%2F%2Fekispert.jp%2Fproducts%2Fintranet) | 自社サーバー設置＋CGI（明細反映サンプルあり） | 発着時刻検索に対応 | 探索日指定可。過去・未来の収録幅、通常経路の固定再計算は未確認 | 従業員100名・同時10で初年度330,000円、更新108,900円/年（税込）。**2027年5月から値上げ予定** |
+| [NAVITIME API 2.0 ルート検索](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Froute_transit.html) | **自前UI＋JSON** | 日時必須。実ダイヤは有償オプション | 鉄道新運賃はデータ更新後に取得可。改定情報の付加は過去日不可。旧額保持期間・長期経路固定・一括更新は未確認 | 直接契約は初期費＋アクセス別月額（要見積もり、月1万枠〜） |
+| [NAVITIME 交通費計算ウィジェット](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Fwidget-calc_cost.html) | **提供画面＋選択結果JSON**（区間運賃・乗降駅列を返却） | 発着時刻フォームあり。実ダイヤ・バスは別途契約 | 基盤の鉄道改定対応あり（ウィジェット反映同期は要確認）。登録経路を戻す再計算仕様は未確認 | 直接契約の有償オプション（要見積もり。バス・時刻表も別途） |
+| [駅探 旅費交通費精算ASP](https://www.google.com/search?q=https%3A%2F%2Fgo.ekitan.com%2Fservice%2Fasp%2Fworkflow%2F) | **自前UI＋API公開型**（JS連携可・汎用画面は未確認） | 時刻表連動版で対応（標準時間版は実ダイヤ不可） | 申請時の**定期経路**は復元可。都度精算の普通運賃の固定再計算、旧額保持幅は未確認 | アクセス上限別または利用者数別（初期・月額・オプション要見積もり） |
+| [駅探BIZ](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fsp%2Fbusiness%2Fbiz%2Findex.html) | 提供画面・外部連携・CSV（1件の即時返却は要確認） | 時刻表連動に対応 | 利用済み列車検索・明細CSV出力可。日付範囲や普通運賃の経路キー再計算は未確認 | 初期・利用料・接続開発費（要見積もり） |
+| [イースト RailGo](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2F)（社内向け追加候補） | 社内利用向けSOAP API | 利用日指定のみ。**実発着時刻の指定は不可** | 対象日指定可。過去・未来の許容幅、路線固定の再計算、一括更新は未確認 | 月1万検索まで10,000円/月（税別）。超過1万件ごとに＋10,000円 |
+
+## 2. 5社の実務上の強みと、見落としやすい仕様・契約のクセ
+
+### ジョルダン：乗換案内Biz SDK / API（外部画面型の第一候補）
+
+- **強み**：[楽楽精算のマニュアル](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fmanual%2Fdetail%2Fpage%2F29)にある「候補番号を選んで決定→明細へ反映（早・安・楽、席種、定期区間控除）」と同じ操作を、自社システムでは[乗換案内Biz SDK](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fnori_bizsdk.html)（提供画面＋JavaScript受け渡し）で実現できる。ラクスは[採用品名を「ジョルダン・乗換案内Biz」と公表](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fnews%2Fdetail%2F5162)している（採用版や個別契約の同一性は未確認）。自前UIの場合は[Biz API](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fbiz_api.html)（XML／JSON）を使う。双方90日試用あり。
+- **注意点（バスと改定時期）**：バスの定期控除は一部を除き正式サポート外で、時刻表・運賃履歴も原則対象外。鉄道でも2026年3月14日改定に対し、[2025年12月版](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2F251125_1.pdf)でJR東日本完結分、[2026年3月版](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2F260227_1.pdf)で他JR跨ぎ分が反映されるなど、同じ発効日でも事前取得できる時期が異なる実例がある。
+- **注意点（登録経路と費用）**：楽楽精算の「マイパターン」は改定後に自動更新されず利用者が作り直す運用（[ラクス案内](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fnews%2Fdetail%2F5169%3Fhs_amp%3Dtrue)）。通勤費管理の別製品[「camille “0”」](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fcommuting.html)には改定差額計算があるが、Biz SDK／API単体で普通運賃の登録経路を翌年度に再計算できるかは要確認。354,000円〜（同時10枠）の対象期間・税・同時枠の数え方・SDK＋API併用料金は見積もり確認が必要。
+
+### ヴァル研究所：駅すぱあと API スタンダード / イントラネットVer.2（自前UI・再計算型の第一候補）
+
+- **強み（路線固定の再計算と改定判定）**：[/search/course/extreme](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Fsearch%2Fcourse%2Fextreme.html) の平均待ち時間探索（`searchType=plain`）で、発着・乗換駅（`viaList`）、駅間ごとの平均路線（`fixedRailList`）、方向（`fixedRailDirectionList`）、利用日（`date`）を渡せば、同じ鉄道の道筋で普通運賃を再計算できる。また [Price/RevisionStatus](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Ftips%2Fjudge-revision%2F) で金額ごとに `latest`（対応済み）・`previous`（未対応）・`forecast`（見込）を識別でき、[/toolbox/course/update](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Ftoolbox%2Fcourse%2Fupdate.html) で駅・路線の改称や廃止も検知できる。
+- **注意点（実ダイヤ再現と保存禁止条項）**：
+  - 直前に選んだダイヤ経路を再現する [SerializeData](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fdictionary%2Fcourse-serialize-data%2F)（[/course/edit](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Fcourse%2Fedit.html) に渡す）は同一エンジン版が前提。版をまたぐと既定ではエラーになり、チェックを外すと列車や乗換駅が変わり得るため、公式は隣接版（長くても約1か月）の利用を推奨している。
+  - [スタンダード規約第27条](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2FWebService_TOS.pdf)は出力データの二次利用・転売に加え、**鉄道時刻情報を利用して出力したデータの保持・再利用を禁止**している。精算証跡としてどの項目を保存できるか、契約時の明確な合意が必須。
+  - サーバー側応答の90%を500ms以内とする目標（除外条件あり）と[稼働状況ページ](https://www.google.com/search?q=https%3A%2F%2Fstatus.api.ekispert.jp%2F)が公開されている。買い切り型（5,000リクエスト5,500円等）は平均待ち時間探索に限定、無償プランは一般向けWebのURL返却のみ（[プラン比較](https://www.google.com/search?q=https%3A%2F%2Fapi-info.ekispert.com%2Fplan%2F)）。
+- **イントラネットVer.2の価格改定**：Windows／Linux上のCGI運用を許容できる場合の選択肢。従業員100名・同時10の税別価格は現行（初年度300,000円／次年度99,000円）から、**2027年5月1日以降の新規出荷は400,000円、更新は年120,000円**へ改定予定（[価格改定通知](https://www.google.com/search?q=https%3A%2F%2Fsupport.ekispert.jp%2Fhc%2Fja%2Farticles%2F18106676874767)）。クラウド設置・冗長化・グループ会社利用は別契約。
+
+### ナビタイムジャパン：NAVITIME API 2.0 ルート検索 / 交通費計算ウィジェット（外部画面型の比較候補）
+
+- **強み**：[交通費計算ウィジェット（/widget/calc\_cost）](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Fwidget-calc_cost.html)は提供画面で選んだ結果をJSONで返し、発着・経由・乗換回数・所要時間・選択運賃（IC／きっぷ、片道／往復）・乗降駅列・乗車路線列・区間別運賃まで仕様が公開されている。欠落した運賃を0円と解釈しない設計や、推奨のIP制限を使う場合の自社サーバー中継など、実装要件が読み取りやすい。直接契約は90日試用あり。
+- **注意点（直接契約の標準規約が選定の関門）**：
+  - [直接契約規約第6条](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fntj_tou.html)には「発着地の少なくとも片方を顧客保有の地点DBから設定すること」と「JRバス・高速バス・シャトルバス・日の丸自動車興業の除外」がある。またデータ保存は申込書に明記した項目・用途以外は原則禁止。任意駅間の経費精算で使うには、申込書での特約（規約に優先）が不可欠。
+  - 鉄道の新運賃はデータ更新後に施行日以降を指定すれば取得可能（[公式FAQ](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fcolumn%2Fnavitime_api_route_faq%2F)）。[/transport\_revision](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Ftransport_revision.html) の改定情報を [/route\_transit](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Froute_transit.html) に付加できるのは時刻表契約かつ本日以降の検索のみ。旧運賃の保持期間や任意の登録経路を年単位で固定する機能は未確認。
+  - [SBI API Hub（月26,000円〜39,000円）やRapidAPI（月US\$200〜US\$300）](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fabout_navitime_api.html)の公開価格は時刻表オプションや精算ウィジェットを含まず、ナビタイム側の技術サポートも対象外のため、本番総額の目安には使えない。
+
+### 駅探：旅費交通費精算ASP / 駅探BIZ（定期更新・IC実績重視の候補）
+
+- **強み**：[旅費交通費精算ASP](https://www.google.com/search?q=https%3A%2F%2Fgo.ekitan.com%2Fservice%2Fasp%2Fworkflow%2F)は自前UI向けのAPI公開型で、申請時の**定期経路を復元する機能**を備える（動的IP向けキー認証・24時間監視あり）。[駅探BIZ](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fsp%2Fbusiness%2Fbiz%2Findex.html)は時刻表連動の乗り換え案内、IC乗車実績、精算明細CSV、既存ワークフロー連携を提供する。
+- **注意点**：ASPの経路再現を都度精算の普通運賃に適用できるかは未確認。また駅探BIZで「検索画面から1件だけ選んで同期で自社明細へ返す」ことができるのか、作成済み明細のCSV取込になるのかは、申込後の連携仕様開示・デモで確認が必要（[連携案内](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fbusiness%2Fintroduce%2Fexpense)）。バスはオプションで対象事業者の確認が必要。
+
+### イースト：RailGo（低コスト・社内限定枠）
+
+- **強み**：社内イントラネット向けに駅すぱあと機能をSOAP 1.1／WSDL 1.1で提供。月1万検索まで[月額10,000円（税別、四半期前払いで年120,000円）](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2Fcost.html)と低価格。
+- **注意点**：**出発・到着時刻を指定できず平均待ち時間探索のみ**（[仕様書 v1.09](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2Fdoc%2Fv1.09%2FRailGoWebServiceDocV1_09.pdf)）。不特定多数向け（顧客向けSaaS等）は対象外。`SearchCourseAll` は複数発着駅をまとめて検索するメソッドであり、既存路線を固定して一括更新する仕様ではない。
+
+## 3. 機能より先につまずきやすい規約・運用の3つの落とし穴
+
+1. **精算証跡の保存とキャッシュ許諾**
+   駅すぱあとは鉄道時刻情報の保持・再利用を禁止（[規約](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2FWebService_TOS.pdf)）、NAVITIMEは申込書に記載したデータ・用途以外の保存を原則禁止している（[規約](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fntj_tou.html)）。「承認済み明細の証跡」「利用者別の登録経路」「短期キャッシュ」「他社員への流用」の4用途を分け、保存してよい項目と年数を書面で合意する。
+2. **発着地制限・バス除外・利用形態（社内限定 vs SaaS）**
+   NAVITIMEの標準規約にある発着地条件・バス除外に加え、ジョルダンやRailGoも含め「社内限定システムか、顧客向けSaaS（マルチテナント）か」で契約条件や可否が大きく変わる。見積依頼の冒頭で利用形態を開示しておく。
+3. **同時アクセス上限と障害時の退避設計**
+   ジョルダンは同時アクセス枠、駅すぱあとは契約枠超過時の追加課金と大量アクセス抑制、NAVITIME直接契約は分間上限が要確認。一括再計算APIがない前提で、夜間の単件API反復が契約上許されるか、障害時に実費・領収書入力へ退避できるかを設計に含める。
+
+## 4. 見積依頼と同時に投げるべき確認質問リスト
+
+見積依頼時には**「社内限定か顧客向けSaaSか」「想定利用者数」「月間検索回数」「ピーク時の同時利用」「保存したい年数」「更新対象の登録経路数」**を添える。営業の口頭回答だけで済ませず、申込書・仕様書・入出力例で確認する。
+
+| 確認先 | そのまま送れる確認質問 | 判断に必要な回答 |
+| :--- | :--- | :--- |
+| 全社共通（交通データ） | 対象の鉄道・バス各社で、改定日前日と当日の金額を「発効前」「発効後」のそれぞれで取得できますか。次の改定後も前々回分を引けますか。 | 事業者・券種ごとの過去／未来の指定可能期間、反映時期、履歴範囲外で返る値・警告（バスは系統・停留所単位） |
+| 全社共通（API仕様） | A駅→乗換駅→B駅の区間ごとの事業者・路線・方向・乗降駅を固定し、利用日だけ変えて普通運賃を取得する入出力例を提示ください。路線廃止時は何が返りますか。 | 固定できる項目、キーの有効期間、改称・直通運転・廃止時の代替／エラー、券種・席種・通算運賃の維持 |
+| 全社共通（契約・保存） | 承認済み明細、利用者別の登録経路、短期キャッシュ、他利用者への流用のそれぞれで、どの項目を何年保存できますか。 | 駅・路線ID／名称、運賃、時刻、データ版、検索結果原文の保存範囲。監査閲覧・契約終了後保持・SaaS利用の書面回答 |
+| 全社共通（運用・性能） | 一括再計算APIはありますか。ない場合、夜間の単件反復は契約上可能ですか。 | 最大件数、分間上限・同時数、失敗分のみの再実行、リトライ課金、SLA／応答時間、障害通知・復旧目標 |
+| ジョルダン | SDKの確定／取消時の返却例と、SDKから取得した経路をAPIで翌月・翌年度に再計算する例をください。 | 駅・路線IDと保存許諾、現行PC／スマホブラウザ対応表、認証、SDK＋APIの別契約有無、354,000円の対象期間・税・同時枠解放条件 |
+| ヴァル研究所 | 実ダイヤで選んだ各区間を、後日 `fixedRailList` に渡せる平均路線へ変換できますか。バス・直通・指定席はどこまで一致しますか。 | 変換例、保存可能項目、鉄道時刻情報の保持制限の適用範囲、データライセンス料、開発・本番ドメイン別費用 |
+| NAVITIME | 両端を利用者が自由入力する経路と対象バス会社を、提供画面で検索できますか。明細と登録経路の保存を申込書に記載できますか。 | 発着地条件の特約、バス除外の扱い、保存用途の明記。画面・時刻表・バス・改定情報・単件再検索込みの初年度／次年度見積もり |
+| 駅探 | ASPの経路再現を普通運賃にも適用できますか。駅探BIZの検索画面でルートを選び、自社明細へ1件だけ即時返却できますか。 | 定期と普通運賃それぞれの固定経路例、ASP／BIZの選定整理、起動・戻り値仕様、中断時挙動、時刻表・バスの差額 |
+| イースト | 現行版と更新周期、対象バス、履歴、社内イントラネットの契約範囲を教えてください。 | 費用表の現行性、配信版、認証・暗号化の現行条件、保存許諾、月間検索数の課金単位 |
+
+## 5. 90日試用で採否を決める4つの受入試験と運用原則
+
+候補を1〜2社に絞ったら、試用環境で以下の4シナリオを検証する。初期段階から二社の運賃ロジックを混在させず、検索と再計算が同じ提供元で成立するかを確かめるのが鉄則である。
+
+| 検証テーマ | テスト入力の例 | 合格の目安 |
+| :--- | :--- | :--- |
+| 発効日をまたぐ鉄道運賃 | 京都→東京（のぞみ）→国分寺（中央線）、2026年3月13日／14日（[ジョルダン公表例](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2F260227_1.pdf)の普通運賃は8,580円／8,940円） | 特急料金を分け、同じ道筋の普通運賃が一致すること。履歴対象外なら識別できること（発効前取得は当時の版または次回改定で検証） |
+| 同発着地・異なる経路 | 名古屋→栄を「地下鉄東山線直通」と「桜通線→久屋大通→名城線」の2経路で登録 | 別日でも乗換駅・路線を取り違えず、金額が同じでも照合できること。廃止区間や未収録運賃は「要確認」に振り分けられること |
+| バス履歴・画面返却 | 対象地域で実際に改定されたバス系統を1つ選び、鉄道乗継・IC／現金・画面の確定／取消を実施 | 新旧額を事業者の運賃表と照合できること。旧額の取得不能・金額欠落を検知して実費入力へ退避でき、取消時は明細を作らないこと |
+| 一括処理・障害時 | 想定ピークの登録経路に経路廃止・タイムアウト・契約上限を含めて実行（負荷試験は許諾条件内で実施） | 変更なし／運賃差額／経路差異／取得不能を分け、失敗分だけ再試行できること。既存額や承認済み伝票を上書きせず、検索停止中も実費＋証跡で申請できること |
+
+> **安全な運賃改定の運用原則**
+> 承認済み明細は申請当時の利用日・確定額・根拠を許諾範囲内で固定保存し、後日の運賃改定反映は登録経路から作る**新規申請**にのみ適用する。自動更新は「提供元・路線・乗降駅・順序・券種」のすべてが一致した件に限り、少しでも差があれば利用者の再選択に回す。
+
+## 参考資料・出典
+
+- **ジョルダン／楽楽精算**：[乗換案内Biz SDK](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fnori_bizsdk.html) ／ [乗換案内Biz API](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fbiz_api.html) ／ [法人FAQ](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffaq%2F) ／ [利用規約（PDF）](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2FBiz_kiyaku_20200201.pdf) ／ [通勤費管理 camille “0”](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Fservice%2Fcommuting.html) ／ [2025年12月版案内（PDF）](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2F251125_1.pdf) ／ [2026年3月版案内（PDF）](https://www.google.com/search?q=https%3A%2F%2Fbiz.jorudan.co.jp%2Ffile%2F260227_1.pdf) ／ [楽楽精算マニュアル](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fmanual%2Fdetail%2Fpage%2F29) ／ [楽楽精算採用品名](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fnews%2Fdetail%2F5162) ／ [楽楽精算 改定時の旧日付・マイパターン](https://www.google.com/search?q=https%3A%2F%2Fsuccess-navi.rakurakucloud.jp%2Fseisan%2Fnews%2Fdetail%2F5169%3Fhs_amp%3Dtrue)
+- **ヴァル研究所（駅すぱあと）**：[プラン比較](https://www.google.com/search?q=https%3A%2F%2Fapi-info.ekispert.com%2Fplan%2F) ／ [経路探索 /search/course/extreme](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Fsearch%2Fcourse%2Fextreme.html) ／ [シリアライズデータ・履歴仕様](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fdictionary%2Fcourse-serialize-data%2F) ／ [改定判定 Price/RevisionStatus](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Ftips%2Fjudge-revision%2F) ／ [/course/edit](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Fcourse%2Fedit.html) ／ [/course/recalculate](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Fcourse%2Frecalculate.html) ／ [/toolbox/course/update](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fapi%2Ftoolbox%2Fcourse%2Fupdate.html) ／ [定期更新ガイド](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Ftips%2Fupdate-teiki%2F) ／ [FAQ](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Ffaq%2F) ／ [課金対象外API](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2Fget-started%2Fno-charge-api-list%2F) ／ [HTML5 GUIサンプル](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FEkispertWebService%2FGUI%2F) ／ [利用規約・SLA（PDF）](https://www.google.com/search?q=https%3A%2F%2Fdocs.ekispert.com%2Fv1%2FWebService_TOS.pdf) ／ [稼働状況](https://www.google.com/search?q=https%3A%2F%2Fstatus.api.ekispert.jp%2F) ／ [イントラネットVer.2](https://www.google.com/search?q=https%3A%2F%2Fekispert.jp%2Fproducts%2Fintranet) ／ [イントラネット価格改定通知](https://www.google.com/search?q=https%3A%2F%2Fsupport.ekispert.jp%2Fhc%2Fja%2Farticles%2F18106676874767)
+- **ナビタイムジャパン（NAVITIME API 2.0）**：[交通費計算ウィジェット](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Fwidget-calc_cost.html) ／ [ルート検索](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Froute_transit.html) ／ [改定FAQ](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fcolumn%2Fnavitime_api_route_faq%2F) ／ [改定情報 /transport\_revision](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Ftransport_revision.html) ／ [運賃出力の読み方](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Ftips%2Ffare_calc.html) ／ [/route\_slide](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fapi_guide%2Froute_slide.html) ／ [料金・販売経路対照表](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fabout_navitime_api.html) ／ [直接契約規約](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fntj_tou.html) ／ [SBI規約](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fsbi_tou.html) ／ [RapidAPI規約](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Frapid_tou.html) ／ [認証仕様](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fabout_signature.html) ／ [エラー仕様](https://www.google.com/search?q=https%3A%2F%2Fapi-sdk.navitime.co.jp%2Fapi%2Fspecs%2Fdescription%2Fabout_error.html)
+- **駅探**：[旅費交通費精算ASP](https://www.google.com/search?q=https%3A%2F%2Fgo.ekitan.com%2Fservice%2Fasp%2Fworkflow%2F) ／ [乗り換え案内ASP](https://www.google.com/search?q=https%3A%2F%2Fgo.ekitan.com%2Fservice%2Fasp%2Ftransit%2F) ／ [駅探BIZ](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fsp%2Fbusiness%2Fbiz%2Findex.html) ／ [連携・料金体系案内](https://www.google.com/search?q=https%3A%2F%2Fekitan.com%2Fbusiness%2Fintroduce%2Fexpense) ／ [法人向け一覧](https://www.google.com/search?q=https%3A%2F%2Fwww.ekitan.com%2Fbusiness) ／ [Create\!Webフロー連携](https://www.google.com/search?q=https%3A%2F%2Fwww.createwebflow.jp%2Ffunction%2Fekitan.html)
+- **イースト（RailGo）**：[製品ページ](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2F) ／ [仕様書 v1.09（PDF）](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2Fdoc%2Fv1.09%2FRailGoWebServiceDocV1_09.pdf) ／ [料金・接続条件](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2Fcost.html) ／ [公式メソッド一覧](https://www.google.com/search?q=https%3A%2F%2Fwww.railgo.jp%2Fguide.html)
